@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kotak Saran Himatika Algebra</title>
+  <style>
+    body { 
+      font-family: "Segoe UI", sans-serif; 
+      background: linear-gradient(135deg, #a2d9ff, #e0c3fc);
+      color: #2a2a4a; 
+      text-align: center; 
+      height: 100vh; 
+      margin: 0; 
+      display: flex; 
+      justify-content: center; 
+      align-items: center;
+    }
+    .container { 
+      max-width: 500px; 
+      padding: 20px; 
+      background: rgba(255, 255, 255, 0.85); 
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .hidden { display: none; }
+    button { 
+      margin: 10px; 
+      padding: 12px 20px; 
+      font-size: 16px; 
+      border: none; 
+      border-radius: 12px; 
+      cursor: pointer;
+      background: #b39ddb; 
+      color: #fff; 
+      font-weight: bold; 
+      transition: 0.3s;
+    }
+    button:hover { background: #9575cd; }
+    input, textarea, select { 
+      padding: 10px; 
+      border-radius: 10px; 
+      border: 1px solid #ccc; 
+      width: 80%; 
+      margin: 10px 0; 
+      font-size: 16px;
+    }
+    textarea { resize: none; height: 100px; }
+    .thanks { 
+      font-size: 18px; 
+      margin-top: 20px; 
+      background: #f3e5f5; 
+      padding: 15px; 
+      border-radius: 15px; 
+      color: #4a2a6a; 
+      font-style: italic;
+    }
+    /* Animasi loading */
+    .loader {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #9575cd;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+      margin-left: 10px;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Slide 1 -->
+    <div id="slide1">
+      <h2>Halo Warga Himatika Algebra 👋</h2>
+      <p>Klik tombol di bawah untuk mengisi saranmu ya 💬</p>
+      <button onclick="goToSlide2()">Mulai</button>
+    </div>
+
+    <!-- Slide 2 (Pilih Angkatan) -->
+    <div id="slide2" class="hidden">
+      <h2>Kamu Angkatan Berapa? 🎓</h2>
+      <select id="angkatanSelect">
+        <option value="">-- Pilih Angkatan --</option>
+        <option value="2022">2022</option>
+        <option value="2023">2023</option>
+        <option value="2024">2024</option>
+        <option value="2025">2025</option>
+      </select><br>
+      <button onclick="goToSlide3()">Lanjut</button>
+    </div>
+
+    <!-- Slide 3 (Form Saran) -->
+    <div id="slide3" class="hidden">
+      <h2>Saran untuk Himatika Algebra 📝</h2>
+      <textarea id="saranInput" placeholder="Tulis saranmu di sini..."></textarea><br>
+      <button onclick="sendSuggestion()" id="sendBtn">Kirim</button>
+    </div>
+
+    <!-- Slide 4 (Ucapan Terima Kasih) -->
+    <div id="slide4" class="hidden">
+      <h2>Terima Kasih 🙏</h2>
+      <p class="thanks">
+        Terima kasih telah mengisi form ini 💖<br>
+        Saran darimu akan sangat berguna untuk kemajuan Himatika Algebra ke depannya 🌟
+      </p>
+      <button onclick="restart()">Kembali ke Awal 🔄</button>
+    </div>
+  </div>
+
+  <script>
+    // 🔗 Ganti URL di bawah dengan Web App Google Apps Script kamu
+    const scriptURL = "https://script.google.com/macros/s/AKfycbyxfNi7skZbD1pkP8GUjDWSDd3ym9akGHJaLV0zZMfLSmMkzQUdufMuCkVLbMGiPhujjQ/exec";
+    let angkatan = "";
+
+    function goToSlide2() {
+      document.getElementById("slide1").classList.add("hidden");
+      document.getElementById("slide2").classList.remove("hidden");
+    }
+
+    function goToSlide3() {
+      const select = document.getElementById("angkatanSelect");
+      if (!select.value) {
+        alert("Silakan pilih angkatanmu dulu ya 🎓");
+        return;
+      }
+      angkatan = select.value;
+      document.getElementById("slide2").classList.add("hidden");
+      document.getElementById("slide3").classList.remove("hidden");
+    }
+
+    function sendSuggestion() {
+      const saran = document.getElementById("saranInput").value.trim();
+      if (!saran) {
+        alert("Harap isi saran terlebih dahulu 😊");
+        return;
+      }
+
+      const btn = document.getElementById("sendBtn");
+      btn.disabled = true;
+      btn.innerHTML = 'Mengirim... <span class="loader"></span>';
+
+      // Langsung tampilkan halaman "Terima Kasih"
+      document.getElementById("slide3").classList.add("hidden");
+      document.getElementById("slide4").classList.remove("hidden");
+
+      // Kirim data ke Google Sheets di background
+      fetch(scriptURL, {
+        method: "POST",
+        body: JSON.stringify({ angkatan: angkatan, saran: saran })
+      })
+      .then(res => console.log("✅ Saran terkirim:", res))
+      .catch(err => console.error("❌ Gagal mengirim:", err))
+      .finally(() => {
+        btn.disabled = false;
+        btn.innerText = "Kirim";
+      });
+    }
+
+    function restart() {
+      angkatan = "";
+      document.getElementById("angkatanSelect").value = "";
+      document.getElementById("saranInput").value = "";
+      document.getElementById("slide4").classList.add("hidden");
+      document.getElementById("slide1").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
